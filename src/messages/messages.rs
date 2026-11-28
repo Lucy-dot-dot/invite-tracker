@@ -88,7 +88,7 @@ fn truncate_on_char_boundary(text: &str, max_len: usize) -> String {
 /// look in Discord.
 const ANSI_RESET: &str = "\u{1b}[0m";
 const ANSI_DIM: &str = "\u{1b}[2m";
-const ANSI_DELETED: &str = "\u{1b}[1;31m";
+const ANSI_DELETED: &str = "\u{1b}[1;31m\u{1b}[9m";
 const ANSI_INSERTED: &str = "\u{1b}[1;32m";
 
 /// Git numbers hunk ranges 1-based, except zero-length ranges which point at

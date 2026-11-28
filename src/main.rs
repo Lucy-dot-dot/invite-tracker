@@ -18,8 +18,8 @@ use serenity::Client;
 use serenity::all::audit_log::Action;
 use serenity::all::{
     Attachment, AttachmentFlags, ChannelId, Command, Context, CreateMessage, Embed, FullEvent,
-    GuildId, Http, Invite, MemberAction, MessageQuery, MessageReferenceKind,
-    ShouldCache, StickerItem, UserId,
+    GuildId, Http, Invite, MemberAction, MessageQuery, MessageReferenceKind, ShouldCache,
+    StickerItem, UserId,
 };
 use serenity::futures::StreamExt;
 use serenity::prelude::{EventHandler, GatewayIntents};

@@ -172,7 +172,7 @@ pub fn build_leave_message(
         && message_count > 0
     {
         format!(
-            "\n**Sent** {message_count} **message{}** in the past 30d",
+            "\n**Sent** {message_count} **message{}**",
             if message_count == 1 { "" } else { "s" }
         )
     } else {

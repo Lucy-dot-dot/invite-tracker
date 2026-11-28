@@ -17,7 +17,9 @@ use log4rs::encode::pattern::PatternEncoder;
 use serenity::Client;
 use serenity::all::audit_log::Action;
 use serenity::all::{
-    Attachment, AttachmentFlags, ChannelId, Command, Context, CreateMessage, Embed, FullEvent, GuildId, Http, Invite, MemberAction, MessageQuery, MessageReferenceKind, MessageSearchOutcome, ShouldCache, StickerItem, UserId,
+    Attachment, AttachmentFlags, ChannelId, Command, Context, CreateMessage, Embed, FullEvent,
+    GuildId, Http, Invite, MemberAction, MessageQuery, MessageReferenceKind, MessageSearchOutcome,
+    ShouldCache, StickerItem, UserId,
 };
 use serenity::futures::StreamExt;
 use serenity::prelude::{EventHandler, GatewayIntents};
@@ -349,7 +351,9 @@ impl EventHandler for Handler {
                             self.upsert_invite(guild.id().get() as i64, invite).await;
                         }
                     }
-                    Err(e) => log::error!("Failed to fetch invites for guild {}: {}", guild.id(), e),
+                    Err(e) => {
+                        log::error!("Failed to fetch invites for guild {}: {}", guild.id(), e)
+                    }
                 }
 
                 // initialize audit logs
@@ -433,7 +437,9 @@ impl EventHandler for Handler {
                     .author_id(user.id)
                     .limit(1)
                     .include_nsfw(true);
-                let result = guild_id.search_messages(&ctx.http, message_query, ShouldCache::No).await;
+                let result = guild_id
+                    .search_messages(&ctx.http, message_query, ShouldCache::No)
+                    .await;
 
                 let message_count = match result {
                     Ok(res) => Some(res.total_results),
@@ -509,7 +515,7 @@ impl EventHandler for Handler {
 
                 // if message is a forward, handle it separately
                 if content.is_empty()
-                    && let Some(reference) = &new_message.message_reference 
+                    && let Some(reference) = &new_message.message_reference
                     && reference.kind == MessageReferenceKind::Forward
                 {
                     content = if let Some(referenced_guild) = reference.guild_id {

@@ -124,7 +124,7 @@ pub fn build_leave_message(
     user: &User,
     last_join: Option<i64>,
     join_amount: Option<i32>,
-    message_count: Option<i64>,
+    message_count: Option<u32>,
     admin: Option<User>,
     entry: Option<AuditLogEntry>,
 ) -> CreateMessage<'static> {

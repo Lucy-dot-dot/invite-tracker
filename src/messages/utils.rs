@@ -51,7 +51,7 @@ pub fn format_role(role: &Option<Role>, role_id: RoleId) -> String {
 
 pub fn format_channel(channel: &Option<Channel>, channel_id: impl Display) -> String {
     let (parent_id, name) = match channel {
-        Some(Channel::Guild(gc)) => (gc.parent_id, gc.base.name.as_str()),
+        Some(Channel::GuildViewable(gc)) => (gc.parent_id, gc.base.name.as_str()),
         Some(Channel::GuildThread(thread)) => (Some(thread.parent_id), thread.base.name.as_str()),
         _ => return format!("<#{channel_id}>"),
     };

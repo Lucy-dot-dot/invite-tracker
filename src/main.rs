@@ -17,7 +17,7 @@ use log4rs::encode::pattern::PatternEncoder;
 use serenity::Client;
 use serenity::all::audit_log::Action;
 use serenity::all::{
-    Attachment, AttachmentFlags, ChannelId, Command, Context, CreateMessage, Embed, FullEvent, GuildId, Http, Invite, MemberAction, MessageReferenceKind, StickerItem, UserId,
+    Attachment, AttachmentFlags, ChannelId, Command, Context, CreateMessage, Embed, FullEvent, GuildId, Http, Invite, MemberAction, MessageQuery, MessageReferenceKind, MessageSearchOutcome, ShouldCache, StickerItem, UserId,
 };
 use serenity::futures::StreamExt;
 use serenity::prelude::{EventHandler, GatewayIntents};
@@ -310,7 +310,7 @@ impl EventHandler for Handler {
                 guild, is_new: _, ..
             } => {
                 // initialize members
-                let mut members_iter = guild.id.members_iter(&ctx.http).boxed();
+                let mut members_iter = guild.id().members_iter(&ctx.http).boxed();
 
                 const BATCH_SIZE: usize = 256;
                 let mut batch = Vec::with_capacity(BATCH_SIZE);
@@ -343,20 +343,20 @@ impl EventHandler for Handler {
                 }
 
                 // initialize invites
-                match guild.id.invites(&ctx.http).await {
+                match guild.id().invites(&ctx.http).await {
                     Ok(existing) => {
                         for invite in existing.iter() {
-                            self.upsert_invite(guild.id.get() as i64, invite).await;
+                            self.upsert_invite(guild.id().get() as i64, invite).await;
                         }
                     }
-                    Err(e) => log::error!("Failed to fetch invites for guild {}: {}", guild.id, e),
+                    Err(e) => log::error!("Failed to fetch invites for guild {}: {}", guild.id(), e),
                 }
 
                 // initialize audit logs
-                init_audit_log(guild.id, &ctx, &self.pool).await;
+                init_audit_log(guild.id(), &ctx, &self.pool).await;
 
                 // remove commands left over from a previous application on this token
-                clean_stale_guild_commands(guild.id, &ctx.http).await;
+                clean_stale_guild_commands(guild.id(), &ctx.http).await;
             }
             FullEvent::GuildMemberAddition { new_member, .. } => {
                 let now = new_member
@@ -429,16 +429,16 @@ impl EventHandler for Handler {
                     }
                 };
 
-                let result: Result<i64, sqlx::Error> =
-                    sqlx::query_scalar("SELECT COUNT(*) FROM messages WHERE user_id = $1")
-                        .bind(user.id.get() as i64)
-                        .fetch_one(&self.pool)
-                        .await;
+                let message_query = MessageQuery::new()
+                    .author_id(user.id)
+                    .limit(1)
+                    .include_nsfw(true);
+                let result = guild_id.search_messages(&ctx.http, message_query, ShouldCache::No).await;
 
                 let message_count = match result {
-                    Ok(value) => Some(value),
+                    Ok(res) => Some(res.total_results),
                     Err(e) => {
-                        log::error!("Failed to read member message count: {}", e);
+                        log::error!("Failed to count user messages on leave: {}", e);
                         None
                     }
                 };

@@ -6,7 +6,7 @@ edition = "2024"
 [dependencies]
 serenity = {
     git = "https://github.com/serenity-rs/serenity.git",
-    rev = "c84604143ccdf9ffa62d609ed191ab5900c8576d",
+    rev = "f586701e3021b866204d6dbbc6b11810fd9489bf",
     default-features = false,
     features = [
         "gateway",
@@ -17,11 +17,11 @@ serenity = {
     ]
 }
 tokio = { version = "1.54.1", features = ["macros", "rt-multi-thread"] }
-toml = "1.2.1"
+toml = "1.2.3+spec-1.1.0"
 serde = { version = "1", features = ["derive"] }
 log = "0.4.35"
 log4rs = "1"
-sqlx = { version =  "0.9.0", features = ["runtime-tokio", "postgres", "uuid"] }
+sqlx = { version =  "0.9.1", features = ["runtime-tokio", "postgres", "uuid"] }
 time = { version = "0.3.53", features = ["macros"]}
 stringmetrics = "2.2.2"
 similar = { version = "3.2.1", features = ["inline"] }

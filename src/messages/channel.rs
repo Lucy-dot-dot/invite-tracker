@@ -51,7 +51,7 @@ pub async fn build_channel_message(
                 .ok();
 
             (
-                format_channel(&channel.map(Channel::Guild), channel_id),
+                format_channel(&channel.map(Channel::GuildViewable), channel_id),
                 "channel",
             )
         }
@@ -132,7 +132,7 @@ pub async fn build_permission_override_message(
         .to_guild_channel(&ctx, Some(*guild_id))
         .await
         .ok();
-    let channel = format_channel(&channel.map(Channel::Guild), channel_id);
+    let channel = format_channel(&channel.map(Channel::GuildViewable), channel_id);
 
     let permission_target_string = if let Some(role_name) = options.role_name {
         if permission_target_id.get() == guild_id.get() {

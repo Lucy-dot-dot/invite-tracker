@@ -97,7 +97,8 @@ pub async fn build_role_change_message(
         .author(embed_author)
         .color(colour)
         .description(message)
-        .thumbnail(avatar_url, None);
+        .thumbnail(avatar_url, None)
+        .timestamp(entry.id.created_at());
 
     Some(CreateMessage::new().embed(embed))
 }
@@ -134,7 +135,8 @@ pub fn build_purge_message(
         .title("MEMBERS PURGE")
         .author(embed_author)
         .color(NEGATIVE_COLOUR)
-        .description(message);
+        .description(message)
+        .timestamp(entry.id.created_at());
 
     Some(CreateMessage::new().embed(embed))
 }
@@ -169,7 +171,8 @@ pub async fn build_bot_message(
         .author(embed_author)
         .color(POSITIVE_COLOUR)
         .description(message)
-        .thumbnail(avatar_url, None);
+        .thumbnail(avatar_url, None)
+        .timestamp(entry.id.created_at());
 
     Some(CreateMessage::new().embed(embed))
 }
@@ -204,7 +207,8 @@ pub async fn build_unban_message(
         .author(embed_author)
         .color(POSITIVE_COLOUR)
         .description(message)
-        .thumbnail(avatar_url, None);
+        .thumbnail(avatar_url, None)
+        .timestamp(entry.id.created_at());
 
     Some(CreateMessage::new().embed(embed))
 }
@@ -234,12 +238,13 @@ pub async fn build_member_update_message(
     let user_string = format_user(&user, user_id);
 
     let embed: CreateEmbed = if entry.changes.len() == 1 {
+        let timestamp = entry.id.created_at();
         match &entry.changes[0] {
             Change::Mute { old, new } => {
-                build_mute_message("muted", old, new, user_string, admin_string)
+                build_mute_message("muted", old, new, user_string, admin_string, timestamp)
             }
             Change::Deaf { old, new } => {
-                build_mute_message("deafened", old, new, user_string, admin_string)
+                build_mute_message("deafened", old, new, user_string, admin_string, timestamp)
             }
             Change::CommunicationDisabledUntil { old, new } => build_timeout_message(
                 old,
@@ -250,20 +255,12 @@ pub async fn build_member_update_message(
                 entry.reason,
             ),
             Change::Nick { old, new } => {
-                build_username_change(old, new, user_string, admin_string, &user)
+                build_username_change(old, new, user_string, admin_string, &user, timestamp)
             }
-            _ => format_member_changes(
-                entry.changes,
-                user_string,
-                admin_string.unwrap_or(String::new()),
-            ),
+            _ => format_member_changes(&entry, user_string, admin_string.unwrap_or(String::new())),
         }
     } else {
-        format_member_changes(
-            entry.changes,
-            user_string,
-            admin_string.unwrap_or(String::new()),
-        )
+        format_member_changes(&entry, user_string, admin_string.unwrap_or(String::new()))
     };
 
     let embed_author = build_embed_author_admin(&user, user_id, &admin);
@@ -273,11 +270,12 @@ pub async fn build_member_update_message(
 }
 
 fn format_member_changes(
-    changes: Vec<Change>,
+    entry: &AuditLogEntry,
     user_string: String,
     admin_string: String,
 ) -> CreateEmbed<'static> {
-    let changes = changes
+    let changes = entry
+        .changes
         .iter()
         .filter_map(format_member_change)
         .collect::<Vec<_>>()
@@ -288,6 +286,7 @@ fn format_member_changes(
         .description(description)
         .title("MEMBER UPDATED")
         .color(EDIT_COLOUR)
+        .timestamp(entry.id.created_at())
 }
 
 fn build_timeout_message(
@@ -298,14 +297,14 @@ fn build_timeout_message(
     admin_string: String,
     reason: Option<FixedString>,
 ) -> CreateEmbed<'static> {
-    let now = now.unix_timestamp();
+    let now_unix = now.unix_timestamp();
 
     let (description, title, colour) = match (old, new) {
         (_, Some(until)) => {
             let reason = get_reason(&reason);
 
             let until = until.unix_timestamp();
-            let time_remaining = until - now;
+            let time_remaining = until - now_unix;
             let formatted_time = format_time_diff(time_remaining as u64, 3);
 
             let description = format!(
@@ -317,7 +316,7 @@ fn build_timeout_message(
             (description, "MEMBER TIMED-OUT", DANGER_COLOUR)
         }
         (Some(until), _) => {
-            let time_remaining = until.unix_timestamp() - now;
+            let time_remaining = until.unix_timestamp() - now_unix;
             let formatted_time = format_time_diff(time_remaining as u64, 3);
 
             let description = format!(
@@ -334,6 +333,7 @@ fn build_timeout_message(
         .description(description)
         .title(title)
         .color(colour)
+        .timestamp(now)
 }
 
 fn build_mute_message(
@@ -342,6 +342,7 @@ fn build_mute_message(
     new: &Option<bool>,
     user_string: String,
     admin_string: Option<String>,
+    timestamp: Timestamp,
 ) -> CreateEmbed<'static> {
     let (action, colour) = match (old, new) {
         (_, Some(true)) => (format!("{action}"), DANGER_COLOUR),
@@ -361,6 +362,7 @@ fn build_mute_message(
         .description(description)
         .color(colour)
         .title(title)
+        .timestamp(timestamp)
 }
 
 fn build_username_change(
@@ -369,6 +371,7 @@ fn build_username_change(
     user_string: String,
     admin_string: Option<String>,
     user: &Option<User>,
+    timestamp: Timestamp,
 ) -> CreateEmbed<'static> {
     let description = match admin_string {
         Some(admin_string) => format!("{admin_string} **changed nickname for** {user_string}**:**"),
@@ -378,7 +381,8 @@ fn build_username_change(
     let mut embed = CreateEmbed::new()
         .description(description)
         .title("MEMBER NICKNAME UPDATE")
-        .color(EDIT_COLOUR);
+        .color(EDIT_COLOUR)
+        .timestamp(timestamp);
 
     if let Some(user) = user {
         let globalname = user.global_name.as_ref().unwrap_or(&user.name).as_str();

@@ -251,7 +251,8 @@ pub fn build_invite_message(data: &InviteCreateEvent) -> CreateMessage<'static> 
         .author(embed_author)
         .title("INVITE CREATED")
         .color(NEUTRAL_ACTION_COLOUR)
-        .description(embed_description);
+        .description(embed_description)
+        .timestamp(data.created_at);
     if let Some(url) = &avatar_url {
         embed = embed.thumbnail(url.clone(), None);
     }

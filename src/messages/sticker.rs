@@ -58,7 +58,8 @@ pub async fn build_sticker_message(
         .title(title)
         .author(embed_author)
         .color(colour)
-        .description(message);
+        .description(message)
+        .timestamp(entry.id.created_at());
 
     if let Some(sticker) = sticker
         && let Some(url) = sticker.image_url()
@@ -125,7 +126,8 @@ pub fn build_emoji_message(
         .title(title)
         .author(embed_author)
         .color(colour)
-        .description(message);
+        .description(message)
+        .timestamp(entry.id.created_at());
 
     Some(CreateMessage::new().embed(embed))
 }

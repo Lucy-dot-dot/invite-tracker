@@ -97,7 +97,8 @@ pub async fn build_channel_message(
         .title(title)
         .author(embed_author)
         .color(colour)
-        .description(message);
+        .description(message)
+        .timestamp(entry.id.created_at());
 
     Some(CreateMessage::new().embed(embed))
 }
@@ -174,7 +175,8 @@ pub async fn build_permission_override_message(
         .title(title)
         .author(embed_author)
         .color(colour)
-        .description(message);
+        .description(message)
+        .timestamp(entry.id.created_at());
 
     Some(CreateMessage::new().embed(embed))
 }

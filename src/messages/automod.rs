@@ -74,7 +74,8 @@ pub async fn build_automod_message(
         .title(title)
         .author(embed_author)
         .color(colour)
-        .description(message);
+        .description(message)
+        .timestamp(entry.id.created_at());
 
     Some(CreateMessage::new().embed(embed))
 }

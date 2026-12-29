@@ -106,7 +106,7 @@ pub async fn send_message(
     if let Err(_) = channel_id.send_message(&ctx.http, message.clone()).await {
         sleep(MSG_RETRY_INTERVAL).await;
 
-        if let Err(e) = channel_id.widen().send_message(&ctx.http, message).await {
+        if let Err(e) = channel_id.send_message(&ctx.http, message).await {
             log::error!(
                 "Unable to send message to channel {} after retry: {}",
                 channel_id,

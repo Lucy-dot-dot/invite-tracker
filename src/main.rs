@@ -18,8 +18,8 @@ use serenity::Client;
 use serenity::all::audit_log::Action;
 use serenity::all::{
     Attachment, AttachmentFlags, ChannelId, Command, Context, CreateMessage, Embed, FullEvent,
-    GuildId, Http, Invite, MemberAction, MessageQuery, MessageReferenceKind, ShouldCache,
-    StickerItem, UserId,
+    GenericChannelId, GuildId, Http, Invite, MemberAction, MessageQuery, MessageReferenceKind,
+    ShouldCache, StickerItem, UserId,
 };
 use serenity::futures::StreamExt;
 use serenity::prelude::{EventHandler, GatewayIntents};
@@ -98,12 +98,12 @@ async fn clean_stale_guild_commands(guild_id: GuildId, http: &Http) {
     }
 }
 
-pub async fn send_message(message: CreateMessage<'static>, ctx: &Context, channel_id: ChannelId) {
-    if let Err(_) = channel_id
-        .widen()
-        .send_message(&ctx.http, message.clone())
-        .await
-    {
+pub async fn send_message(
+    message: CreateMessage<'static>,
+    ctx: &Context,
+    channel_id: GenericChannelId,
+) {
+    if let Err(_) = channel_id.send_message(&ctx.http, message.clone()).await {
         sleep(MSG_RETRY_INTERVAL).await;
 
         if let Err(e) = channel_id.widen().send_message(&ctx.http, message).await {
@@ -829,7 +829,10 @@ impl EventHandler for Handler {
                 };
 
                 let msg = match entry.action {
-                    Action::GuildUpdate => return,
+                    Action::GuildUpdate => {
+                        messages::guild_update::build_guild_message(entry, user, guild_id, &ctx)
+                            .await
+                    }
                     Action::Channel(_) | Action::Thread(_) => {
                         messages::channel::build_channel_message(entry, user, guild_id, &ctx).await
                     }

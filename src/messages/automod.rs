@@ -199,7 +199,7 @@ fn format_role_list(label: &str, roles: &[&RoleId]) -> String {
     let mut res = format!("- **{label}:**\n");
 
     for role in roles {
-        writeln!(&mut res, "  - <@!{role}>").unwrap();
+        writeln!(&mut res, "  - <@&{role}>").unwrap();
     }
     res
 }

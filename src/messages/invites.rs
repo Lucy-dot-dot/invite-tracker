@@ -109,6 +109,10 @@ pub fn build_join_message(
         .thumbnail(avatar_url, None)
         .field("Display Name", new_member.display_name().to_string(), true);
 
+    if let Some(joined_at) = new_member.joined_at {
+        embed = embed.timestamp(joined_at);
+    }
+
     if join_amount > 0 {
         embed = embed.field("Rejoins", join_amount.to_string(), true);
     }
@@ -131,7 +135,7 @@ pub fn build_leave_message(
     let user_id = user.id.get();
     let username = &user.name;
 
-    let (title, event_string) = if let Some(entry) = entry {
+    let (title, event_string) = if let Some(entry) = &entry {
         let event_type = match entry.action {
             Action::Member(MemberAction::BanAdd) => "Banned",
             Action::Member(MemberAction::Kick) => "Kicked",
@@ -201,12 +205,16 @@ pub fn build_leave_message(
     let user = Some(user.clone());
     let embed_author = build_embed_author_admin(&user, user_id, &admin);
 
-    let embed = CreateEmbed::new()
+    let mut embed = CreateEmbed::new()
         .author(embed_author)
         .title(title)
         .color(NEGATIVE_COLOUR)
         .description(embed_description)
         .thumbnail(avatar_url, None);
+
+    if let Some(entry) = entry {
+        embed = embed.timestamp(entry.id.created_at());
+    }
 
     CreateMessage::new().embed(embed)
 }

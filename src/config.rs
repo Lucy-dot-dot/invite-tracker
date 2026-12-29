@@ -1,15 +1,15 @@
 use std::str::FromStr;
 
 use serde::Deserialize;
-use serenity::all::{ChannelId, Token};
+use serenity::all::{GenericChannelId, Token};
 
 #[derive(Deserialize, Clone, Debug)]
 pub struct Config {
     #[serde(default)]
     pub token: String,
-    pub join_leave_channel: ChannelId,
-    pub deleted_msg_channel: ChannelId,
-    pub audit_log_channel: ChannelId,
+    pub join_leave_channel: GenericChannelId,
+    pub deleted_msg_channel: GenericChannelId,
+    pub audit_log_channel: GenericChannelId,
     pub log_unknown_messages: bool,
     pub edited_msg_distance: u32,
     pub bulk_delete_min_length: usize,

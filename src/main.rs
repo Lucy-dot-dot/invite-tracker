@@ -17,7 +17,7 @@ use log4rs::encode::pattern::PatternEncoder;
 use serenity::Client;
 use serenity::all::audit_log::Action;
 use serenity::all::{
-    Attachment, AttachmentFlags, ChannelId, Command, Context, CreateMessage, Embed, FullEvent,
+    Attachment, AttachmentFlags, Command, Context, CreateMessage, Embed, FullEvent,
     GenericChannelId, GuildId, Http, Invite, MemberAction, MessageQuery, MessageReferenceKind,
     ShouldCache, StickerItem, UserId,
 };
@@ -622,7 +622,7 @@ impl EventHandler for Handler {
                         return;
                     }
 
-                    let msg = messages::messages::build_edited_message(
+                    let msg = messages::edits::build_edited_message(
                         Some(event.message.author.clone()),
                         UserId::new(user_id as u64),
                         event
@@ -679,7 +679,7 @@ impl EventHandler for Handler {
                     })
                     .unwrap_or((0, None, None, None, 0));
 
-                let (mut user_id, mut user) = if user_id != 0 {
+                let (user_id, user) = if user_id != 0 {
                     let user_id = UserId::new(user_id as u64);
                     let user = user_id.to_user(&ctx).await.ok();
 
@@ -692,42 +692,21 @@ impl EventHandler for Handler {
                     get_message_deleted_entry(guild_id, &channel_id, &user_id, &ctx, &self.pool)
                         .await;
 
-                let (deleter_id, deleter_user) = if let Some(entry) = entry {
-                    let deleter_id = entry.user_id;
-                    let deleter_user = match deleter_id {
-                        Some(id) => id.to_user(&ctx).await.ok(),
-                        None => None,
-                    };
-
-                    // If the message was not cached and we don't have the user_id, get it from the audit log instead
-                    if user_id.is_none()
-                        && let Some(audit_user_id) = entry.target_id
-                    {
-                        let audit_user_id = UserId::new(audit_user_id.get());
-                        user_id = Some(audit_user_id);
-                        user = audit_user_id.to_user(&ctx).await.ok();
-                    };
-                    (deleter_id, deleter_user)
-                } else {
-                    // Ignore bots only if the message is deleted by the bot itself
-                    if let Some(user) = &user
-                        && user.bot()
-                    {
-                        return;
-                    }
-
-                    (None, None)
-                };
+                // Ignore bots only if the message is deleted by the bot itself
+                if !entry.is_some()
+                    && let Some(user) = &user
+                    && user.bot()
+                {
+                    return;
+                }
 
                 if (!self.config.log_unknown_messages) && user_id.is_none() {
                     return;
                 }
 
-                let msg = messages::messages::build_deleted_message(
+                let msg = messages::deleted_msg::build_deleted_message(
                     user,
                     user_id,
-                    deleter_user,
-                    deleter_id,
                     channel_id.to_channel(&ctx.http, Some(*guild_id)).await.ok(),
                     *channel_id,
                     *guild_id,
@@ -736,6 +715,8 @@ impl EventHandler for Handler {
                     attachments,
                     stickers,
                     edits,
+                    entry,
+                    ctx,
                 )
                 .await;
 
@@ -811,7 +792,7 @@ impl EventHandler for Handler {
                     messages_with_user.push((user_id, user, messages));
                 }
 
-                let msg = messages::messages::build_bulk_delete_message(
+                let msg = messages::deleted_msg::build_bulk_delete_message(
                     messages_with_user,
                     channel_id.to_channel(&ctx.http, *guild_id).await.ok(),
                     *channel_id,

@@ -1,10 +1,11 @@
 pub mod automod;
 pub mod channel;
 mod colours;
+pub mod deleted_msg;
+pub mod edits;
 pub mod format_time;
 pub mod invites;
 pub mod member;
-pub mod messages;
 pub mod roles;
 pub mod sticker;
 mod utils;

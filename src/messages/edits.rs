@@ -1,17 +1,12 @@
-use std::error::Error;
-
 use serenity::all::{
-    AuditLogEntry, Channel, Context, CreateAttachment, CreateEmbed, CreateEmbedAuthor,
-    CreateMessage, GenericChannelId, GuildId, MessageId, User, UserId,
-};
-use serenity::futures::future::join_all;
+    Channel, CreateEmbed,
+    CreateMessage, GenericChannelId, GuildId, MessageId, User, UserId};
+
 use similar::{ChangeTag, DiffOp, DiffTag, InlineChange, TextDiff};
-use time::OffsetDateTime;
 
 use crate::messages::colours::*;
-use crate::messages::format_time::format_time_diff;
 use crate::messages::utils::{
-    build_embed_author, build_embed_author_admin, format_channel, format_user,
+    build_embed_author, format_channel,
 };
 
 fn build_message_info(user: &Option<User>, user_id: Option<UserId>) -> String {

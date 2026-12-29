@@ -830,8 +830,7 @@ impl EventHandler for Handler {
 
                 let msg = match entry.action {
                     Action::GuildUpdate => {
-                        messages::guild_update::build_guild_message(entry, user, guild_id, &ctx)
-                            .await
+                        return;
                     }
                     Action::Channel(_) | Action::Thread(_) => {
                         messages::channel::build_channel_message(entry, user, guild_id, &ctx).await
